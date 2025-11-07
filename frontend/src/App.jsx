@@ -3,10 +3,13 @@ import ClusterForm from './components/ClusterForm';
 import IndexSelector from './components/IndexSelector';
 import QueryBuilder from './components/QueryBuilder';
 import ExportButton from './components/ExportButton';
+import FieldPopulate from './components/FieldPopulate';
 
 export default function App() {
   const [cluster, setCluster] = useState(null);
   const [indices, setIndices] = useState([]);
+  const [fields, setFields] = useState([]);
+
   const [query, setQuery] = useState({ query: { match_all: {} } });
 
   return (
@@ -17,7 +20,8 @@ export default function App() {
       ) : (
         <>
           <IndexSelector cluster={cluster} onSelect={setIndices} />
-          <QueryBuilder onChange={setQuery} />
+          <FieldPopulate cluster={cluster} indices={indices} onClick={setFields} />
+          <QueryBuilder fields={fields} onChange={setQuery} />
           <ExportButton cluster={cluster} indices={indices} query={query} />
         </>
       )}

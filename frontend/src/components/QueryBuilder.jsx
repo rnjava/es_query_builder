@@ -19,8 +19,15 @@
 // }
 
 import React, { useState, useEffect } from "react";
+// import { listIndices } from '../api';
 
-export default function QueryBuilder({ onChange }) {
+export default function QueryBuilder({ fields = [], onChange }) {
+  console.log(fields)
+
+  // fields.map(f => console.log(f.name));
+              
+      
+
   const [conditions, setConditions] = useState([
     { field: "", operator: "match", value: "" },
   ]);
@@ -91,6 +98,20 @@ export default function QueryBuilder({ onChange }) {
             value={cond.field}
             onChange={(e) => updateCondition(i, "field", e.target.value)}
           />
+
+          {/* <select
+            className="border p-2 flex-1 rounded"
+            value={cond.field}
+            onChange={(e) => updateCondition(i, "field", e.target.value)}
+          >
+            <option value="">Select field...</option>
+            {fields.fields.forEach((f) => (
+              <option key={f.name} value={f.name}>
+                {f.name} ({f.type})
+              </option>
+            ))}
+          </select> */}
+
           <select
             className="border p-2 rounded"
             value={cond.operator}
@@ -131,25 +152,32 @@ export default function QueryBuilder({ onChange }) {
       <div className="mt-4">
         <label className="text-sm text-gray-500">Generated Query:</label>
         <pre className="bg-gray-50 border p-2 text-xs mt-1 overflow-x-auto">
-{JSON.stringify(
-  {
-    query: {
-      bool: {
-        [boolType]: conditions
-          .filter((c) => c.field && c.value)
-          .map((c) =>
-            c.operator === "range"
-              ? { range: { [c.field]: { gte: c.value.split(",")[0]?.trim(), lte: c.value.split(",")[1]?.trim() } } }
-              : c.operator === "wildcard"
-              ? { wildcard: { [c.field]: `*${c.value}*` } }
-              : { [c.operator]: { [c.field]: c.value } }
-          ),
-      },
-    },
-  },
-  null,
-  2
-)}
+          {JSON.stringify(
+            {
+              query: {
+                bool: {
+                  [boolType]: conditions
+                    .filter((c) => c.field && c.value)
+                    .map((c) =>
+                      c.operator === "range"
+                        ? {
+                            range: {
+                              [c.field]: {
+                                gte: c.value.split(",")[0]?.trim(),
+                                lte: c.value.split(",")[1]?.trim(),
+                              },
+                            },
+                          }
+                        : c.operator === "wildcard"
+                        ? { wildcard: { [c.field]: `*${c.value}*` } }
+                        : { [c.operator]: { [c.field]: c.value } }
+                    ),
+                },
+              },
+            },
+            null,
+            2
+          )}
         </pre>
       </div>
     </div>
